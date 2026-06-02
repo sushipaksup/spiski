@@ -280,7 +280,7 @@ const BARS = {
   // (единственное, чего нет в мастер-таблице: там H4 даёт ссылку
   //  на сам документ, а приложению нужен именно web-app URL).
   'WAW1': {
-    url: 'https://script.google.com/macros/s/AKfycbxmMq3Z3b8UDWH_Zdzvk9QjAubbnVxUbp_o5suXYu51IixUon5ES3Ikfa5zoI-hfnTY/exec',
+    url: 'https://script.google.com/macros/s/AKfycbzxNkKlyoLdjw0f5e5vz6o9BdHz_ZfROJsPVB0mAy2oOYcqD7_Mw7TmAQjrq236HO9e/exec',
     sessions: WAW1_SESSIONS
   },
 };
@@ -520,6 +520,12 @@ async function saveAll(){
       value: v,
       name: items[i].name        // для Telegram
     }));
+    // список позиций без остатка (не введены или 0) — для Telegram
+    const missing=[];
+    items.forEach((it,i)=>{
+      const v=vals[i];
+      if(v===undefined || Number(v)===0) missing.push(it.name);
+    });
     const r=await fetch(scriptUrl,{
       method:'POST',
       body:JSON.stringify({
@@ -527,7 +533,9 @@ async function saveAll(){
         sheet:curSession.sheet,
         values:payload,
         bar: barName,                              // для Telegram
-        sessionLabel: curSession.sub || curSession.id  // для Telegram
+        sessionLabel: curSession.sub || curSession.id, // для Telegram
+        total: items.length,                       // всего позиций
+        missing: missing                           // без остатка
       })
     });
     if(!r.ok) throw new Error('HTTP '+r.status);
